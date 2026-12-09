@@ -1,5 +1,5 @@
 --- proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64/proton	2026-12-09 05:44:14
-+++ fsr4/proton	2026-12-09 15:50:58
++++ proton-fsr4-lite/proton	2026-12-09 15:50:58
 @@ -2614,6 +2614,24 @@
      g_session.check_environment("PROTON_DLSS_UPGRADE", "dlss")
      g_session.check_environment("PROTON_XESS_UPGRADE", "xess")

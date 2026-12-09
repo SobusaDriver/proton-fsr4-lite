@@ -1,12 +1,12 @@
-# fsr4
+# proton-fsr4-lite
 
 Proton-CachyOS **`cachyos-11.0-20261203-nightly`** with one small patch, in two flavours.
 Pick the runtime in Steam and the game gets **FSR 4.1.2** without any launch options.
 
 | Runtime (shows in Steam) | Asset | Injection |
 | --- | --- | --- |
-| **`FSR4 4.1.2`** | `fsr4.tar.xz` | **None** — Wine replaces the game's FidelityFX DLLs |
-| **`FSR4 4.1.2 + Opti`** | `fsr4-opti.tar.xz` | OptiScaler as `dxgi.dll` (for DLSS/FSR2/XeSS-only games) |
+| **`Proton FSR4 Lite`** | `proton-fsr4-lite.tar.xz` | **None** — Wine replaces the game's FidelityFX DLLs |
+| **`Proton FSR4 Lite + Opti`** | `proton-fsr4-lite-opti.tar.xz` | OptiScaler as `dxgi.dll` (for DLSS/FSR2/XeSS-only games) |
 
 ## How it works
 
@@ -81,8 +81,8 @@ Wine redirects the game's `amd_fidelityfx_*` loads to those files
 
 ```bash
 cd ~/.local/share/Steam/compatibilitytools.d          # or ~/.steam/steam/...
-tar -xf fsr4.tar.xz          # vanilla
-tar -xf fsr4-opti.tar.xz     # optional
+tar -xf proton-fsr4-lite.tar.xz          # vanilla
+tar -xf proton-fsr4-lite-opti.tar.xz     # optional
 ```
 
 Restart Steam, then per game: **Properties → Compatibility → `FSR4 4.1.2`** (or
