@@ -1,9 +1,17 @@
 # proton-cachyos-fsr4lite
 
-A repack of **Proton-CachyOS 11.0-20261015-slr** with one small patch: when you pick
-this runtime in Steam, every game launched with it automatically gets
-**OptiScaler + FSR 4.1.2 (SDK upscaler path, no `amdxc64`)** installed into its
-Wine prefix.
+A repack of Proton-CachyOS with one small patch: when you pick this runtime in
+Steam, every game launched with it automatically gets **OptiScaler + FSR 4.1.2
+(SDK upscaler path, no `amdxc64`)** installed into its Wine prefix.
+
+| Build | Base | Asset |
+| --- | --- | --- |
+| **v1.1.0** (recommended) | `cachyos-11.0-20261203-nightly` (`20261203-base-237-g3b83c4d8`) | `proton-cachyos-fsr4lite-11.0-20261203-x86_64.tar.xz` |
+| v1.0.0 (stable base) | `cachyos-11.0-20261015-slr` | `proton-cachyos-fsr4lite-11.0-20261015-x86_64.tar.xz` |
+
+The nightly base carries the newer `protonfixes` (local-DLL override support and
+`PROTON_OPTISCALER_CONFIG`), a Wine rebase and the newer CachyOS layers. It is a
+CI snapshot: no QA, no rollback channel.
 
 No launch options, no DLLs copied into game folders, no per-game setup. Select the
 runtime, launch the game, enable DLSS/FSR in the game's own graphics menu, press
@@ -45,11 +53,12 @@ The unmodified patch is in [`fsr4lite.patch`](fsr4lite.patch).
 
 ```bash
 cd ~/.local/share/Steam/compatibilitytools.d          # or ~/.steam/steam/...
-tar -xf proton-cachyos-fsr4lite-11.0-20261015-x86_64.tar.xz
+tar -xf proton-cachyos-fsr4lite-11.0-20261203-x86_64.tar.xz
 ```
 
 Restart Steam. Then per game: **Properties → Compatibility → Force the use of a
-specific Steam Play compatibility tool → `proton-cachyos-fsr4lite-11.0-20261015-x86_64`**.
+specific Steam Play compatibility tool → `proton-cachyos-fsr4lite-11.0-20261203-x86_64`**
+(or the `20261015` build if you prefer the stable base).
 
 Verify after the first launch:
 
@@ -98,14 +107,21 @@ Pick any other compatibility tool for the game, or delete the folder from
 
 ## What changed vs upstream
 
-- Base: `proton-cachyos-11.0-20261015-slr-x86_64.tar.xz`
-  from [CachyOS/proton-cachyos](https://github.com/CachyOS/proton-cachyos/releases/tag/cachyos-11.0-20261015-slr),
-  verified against its published SHA-512 before patching:
+- Base v1.1.0: `proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64.tar.xz` from
+  [CachyOS/proton-cachyos](https://github.com/CachyOS/proton-cachyos/releases/tag/cachyos-11.0-20261203-nightly),
+  verified before patching:
+  `4c8381f1047c90a9b7c747b20c91aff950fdd77aabf0a2d218b2990eb7ffe021b85e29e2ddcf5656af45a33b532836c073911a0f60ee7118247a8da71b9a4fbd`
+- Base v1.0.0: `proton-cachyos-11.0-20261015-slr-x86_64.tar.xz` from
+  [cachyos-11.0-20261015-slr](https://github.com/CachyOS/proton-cachyos/releases/tag/cachyos-11.0-20261015-slr),
+  verified before patching:
   `0b46e290b08bc7b45265742cd72debbd69644875f99beef5f699aa06f61848c2e340a83d8ca0f570074d6faadf8acd0827c090c68b9688ed493a41858505365f`
 - `proton`: one inserted block (`fsr4lite`), nothing else.
 - `compatibilitytool.vdf`: internal + display name renamed.
 - `version`: marker `+fsr4lite` appended.
 - Everything else byte-identical to upstream.
+
+Patches: [`fsr4lite-nightly.patch`](fsr4lite-nightly.patch) (v1.1.0 build),
+[`fsr4lite.patch`](fsr4lite.patch) (v1.0.0 build).
 
 ## Licensing
 
