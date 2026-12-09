@@ -5,8 +5,15 @@ Pick the runtime in Steam and the game gets **FSR 4.1.2** without any launch opt
 
 | Runtime (shows in Steam) | Asset | Injection |
 | --- | --- | --- |
-| **`Proton FSR4 Lite`** | `proton-fsr4-lite.tar.xz` | **None** — Wine replaces the game's FidelityFX DLLs |
-| **`Proton FSR4 Lite + Opti`** | `proton-fsr4-lite-opti.tar.xz` | OptiScaler as `dxgi.dll` (for DLSS/FSR2/XeSS-only games) |
+| **`Proton FSR4 Lite`** — v4.0.0, **stable base** (recommended) | `proton-fsr4-lite-stable.tar.xz` | **None** — Wine replaces the game's FidelityFX DLLs |
+| **`Proton FSR4 Lite`** — v3.0.0, nightly base | `proton-fsr4-lite.tar.xz` | **None** |
+| **`Proton FSR4 Lite + Opti`** — v3.0.0, nightly base | `proton-fsr4-lite-opti.tar.xz` | OptiScaler as `dxgi.dll` |
+
+Why two bases: the nightly carries a newer Wine, and that newer Wine makes nProtect
+GameGuard exit immediately in HELLDIVERS 2 (1–2 s, exit code 0) while the stable base runs
+it. The stable build reaches the same FSR 4.1.2 via a small backport of `protonfixes`'
+local-path support (50 lines, see `proton-fsr4-lite-stable.patch`).
+
 
 ## How it works
 
