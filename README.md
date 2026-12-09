@@ -1,108 +1,109 @@
 # fsr4
 
 Proton-CachyOS **`cachyos-11.0-20261203-nightly`** with one small patch, in two flavours.
-Pick the runtime in Steam and the game gets FSR 4.1.2 without any launch options.
+Pick the runtime in Steam and the game gets **FSR 4.1.2** without any launch options.
 
-| Runtime (shows in Steam as) | What it does | Injection |
+| Runtime (shows in Steam) | Asset | Injection |
 | --- | --- | --- |
-| **`FSR4 4.1.2`** — asset `fsr4.tar.xz` | Adds `ffx4` + pins `PROTON_FFX4_UPGRADE=4.1.2`, so Wine swaps the game's FidelityFX DLLs for **FSR 4.1.2**. Same idea as CachyOS' built-in FSR4, but 4.1.2 instead of the 4.1.1 driver. | **None** |
-| **`FSR4 4.1.2 + Opti`** — asset `fsr4-opti.tar.xz` | The above **plus** OptiScaler as `dxgi.dll`, FSR4 selected, SDK path. Creates an FSR path in games that only ship DLSS/FSR2/XeSS, and gives you the overlay. | `dxgi.dll` injected |
+| **`FSR4 4.1.2`** | `fsr4.tar.xz` | **None** — Wine replaces the game's FidelityFX DLLs |
+| **`FSR4 4.1.2 + Opti`** | `fsr4-opti.tar.xz` | OptiScaler as `dxgi.dll` (for DLSS/FSR2/XeSS-only games) |
 
-The vanilla build is the default recommendation: no DLL injection, no anti-cheat
-exposure beyond Wine's own DLL replacement, ~57 MB per prefix instead of ~100 MB.
+## How it works
 
-## What the patch does
-
-`proton` normally needs env vars per game. The shipped builds add one block right
-before `protonfixes.setup_upscalers(...)`:
+`proton` normally needs env vars per game. The patch adds one block before
+`protonfixes.setup_upscalers(...)`:
 
 ```python
-# vanilla (fsr4)
 if os.environ.get("NO_FSR4", "") != "1":
     g_session.compat_config.add("ffx4")
-    g_session.env.setdefault("PROTON_FFX4_UPGRADE", os.environ.get("FSR4_FFX4_VERSION", "4.1.2"))
-    log("fsr4: FSR4 4.1.2 upscaler requested (vanilla, no OptiScaler)")
+    ffx4 = os.environ.get("FSR4_FFX4_VERSION", "4.1.2")
+    lite = os.environ.get("FSR4_UPSCALER_DLL") or os.path.join(
+        os.environ.get("HOME", "/home/deck"),
+        ".local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll",
+    )
+    if os.path.isfile(lite):
+        parts = ffx4.split(":") if ":" in ffx4 else [ffx4] * 3
+        ffx4 = f"{parts[0]}:{parts[1]}:{lite}"
+    g_session.env.setdefault("PROTON_FFX4_UPGRADE", ffx4)
 ```
 
-```python
-# + OptiScaler (fsr4-opti) appends:
-    g_session.compat_config.add("optiscaler")
-    g_session.env.setdefault("PROTON_USE_OPTISCALER", "default")
-    g_session.env.setdefault("PROTON_OPTISCALER_CONFIG",
-        "Upscalers.Dx12Upscaler=fsr4;Upscalers.Fsr4DoNotLoadAmdxc64=true")
+`setup_upscalers()` installs into `compatdata/<appid>/pfx/drive_c/windows/system32/umu/`,
+Proton exports `WINE_UPSCALER_REPLACE=ffx4`, and the CachyOS Wine build loads those
+DLLs instead of the game's own. `PROTON_FFX4_UPGRADE` takes `fg:loader:upscaler`,
+and any of the three may be **an absolute path to a local DLL** — that is how the
+lighter RDNA2 build is injected without bundling it here.
+
+The `+ Opti` build additionally sets `PROTON_USE_OPTISCALER` and
+`PROTON_OPTISCALER_CONFIG="Upscalers.Dx12Upscaler=fsr4;Upscalers.Fsr4DoNotLoadAmdxc64=true"`.
+
+## RDNA2: stock vs Lite (important)
+
+By default the runtime installs **AMD's stock FSR 4.1.2** — full model, 57.6 MB. That is
+not the lightest build. The Lite network is a **separate DLL** from AMD's SDK 2.4:
+
+| Build | Size | md5 | Cost |
+| --- | --- | --- | --- |
+| stock `4.1.2` (what Proton downloads) | 57,664,272 | `c9b73b38f9f2744c7096de53429db6eb` | baseline |
+| `4.1.2l-exact` (AMD Lite, same picture) | 39,603,200 | `703f79665e7964e103d8e4e2eb0ff081` | ~13–22 % less upscaler time |
+| `4.1.2l-lossy` (Lite + retrained, different picture) | 52,067,840 | `7fd0ea8bc4ca6eb405bc41e1c86283af` | faster still |
+
+The driver used by the non-OptiScaler FSR 3.1 path (`amdxcffx64.dll`) has **no Lite
+variant** — 4.0.0 and 4.1.1 only; 4.1.1 is already what Proton installs.
+
+To make the runtime use the Lite build automatically, put it here once:
+
+```bash
+mkdir -p ~/.local/share/fsr4
+cp 4.1.2l-exact/amd_fidelityfx_upscaler_dx12.dll ~/.local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll
 ```
 
-`setup_upscalers()` then installs the DLLs into
-`compatdata/<appid>/pfx/drive_c/windows/system32/umu/`, Proton exports
-`WINE_UPSCALER_REPLACE=ffx4`, and the CachyOS Wine build loads those instead of the
-game's own `amd_fidelityfx_*` DLLs. That is the whole mechanism — no injection in the
-vanilla build.
-
-Installed components (per prefix):
-
-| Component | Version |
-| --- | --- |
-| `amd_fidelityfx_upscaler_dx12.dll` | 4.1.2 |
-| `amd_fidelityfx_framegeneration_dx12.dll` | 4.1.2 |
-| `amd_fidelityfx_loader_dx12.dll` | 4.1.2 |
-| `amdxcffx64.dll` (driver, always on in CachyOS Proton) | 4.1.1 |
-| OptiScaler + its ini | only in `fsr4-opti` |
-
-Patches: [`fsr4.patch`](fsr4.patch), [`fsr4-opti.patch`](fsr4-opti.patch).
+or point at it per game: `FSR4_UPSCALER_DLL=/path/to/dll %command%`.
+Get the builds from
+[zgauthier2000/fsr4-shader-performance-overrides](https://github.com/zgauthier2000/fsr4-shader-performance-overrides)
+(asset `fsr4.1.2-igpu-cyboman-rdna2-*`; not redistributed here).
 
 ## Install
 
 ```bash
 cd ~/.local/share/Steam/compatibilitytools.d          # or ~/.steam/steam/...
 tar -xf fsr4.tar.xz          # vanilla
-# tar -xf fsr4-opti.tar.xz   # optional, instead or as well
+tar -xf fsr4-opti.tar.xz     # optional
 ```
 
-Restart Steam, then per game: **Properties → Compatibility → Force the use of a
-specific Steam Play compatibility tool → `FSR4 4.1.2`** (or `FSR4 4.1.2 + Opti`).
+Restart Steam, then per game: **Properties → Compatibility → `FSR4 4.1.2`** (or
+`FSR4 4.1.2 + Opti`).
 
 Verify after the first launch:
 
 ```bash
 ls ~/.local/share/Steam/steamapps/compatdata/<appid>/pfx/drive_c/windows/system32/umu/
+md5sum .../umu/amd_fidelityfx_upscaler_dx12.dll   # 703f7966… if Lite is in use
 ```
 
 ## Which games benefit
 
-- **Vanilla:** only games that already use **FSR 3.1** by DLL name (D3D12). There the
-  swap is transparent: same menu option, FSR 4.1.2 output.
-- **`+ Opti`:** additionally games with DLSS / FSR 2 / XeSS, where OptiScaler creates
-  the FSR path. D3D12 only. Gives overlay + per-game settings.
-- **Neither:** games with no upscaler at all, Vulkan titles, and D3D11 games (they fall
-  back to FSR 2.2/3.1 inside OptiScaler, or stay untouched in vanilla).
-- **Anti-cheat** (EAC, BattlEye, GameGuard, NetEase): use neither. The vanilla build does
-  not inject, but DLL replacement is still tampering territory — the `+ Opti` build is
-  the risky one.
+- **Vanilla:** only games that already use **FSR 3.1** by DLL name (D3D12). Transparent
+  swap: same menu entry, FSR 4.1.2 output.
+- **`+ Opti`:** also DLSS / FSR 2 / XeSS games (OptiScaler creates the FSR path), plus
+  the overlay. D3D12 only.
+- **Neither:** games without any upscaler, Vulkan titles, D3D11 titles.
+- **Anti-cheat** (EAC, BattlEye, GameGuard, NetEase): use neither.
 
-Opt out: `NO_FSR4=1 %command%` · pin another FSR4 build: `FSR4_FFX4_VERSION=4.1.1 %command%`
-
-## Optional: tuned iGPU shaders
-
-The installed 4.1.2 DLLs are AMD's stock builds. For RDNA2 iGPUs (680M, Steam Deck) a
-community project ships faster `4.1.2l-*` builds:
-<https://github.com/zgauthier2000/fsr4-shader-performance-overrides> (not bundled).
-Copy its `amd_fidelityfx_upscaler_dx12.dll` over
-`compatdata/<appid>/pfx/drive_c/windows/system32/umu/amd_fidelityfx_upscaler_dx12.dll`.
+Opt out: `NO_FSR4=1 %command%` · pin another FSR4: `FSR4_FFX4_VERSION=4.1.1 %command%`
 
 ## Base and provenance
 
 - Base: `proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64.tar.xz` from
   [CachyOS/proton-cachyos](https://github.com/CachyOS/proton-cachyos/releases/tag/cachyos-11.0-20261203-nightly),
-  verified against its published SHA-512 before patching:
+  SHA-512 verified before patching:
   `4c8381f1047c90a9b7c747b20c91aff950fdd77aabf0a2d218b2990eb7ffe021b85e29e2ddcf5656af45a33b532836c073911a0f60ee7118247a8da71b9a4fbd`
-- Changed per build: one block in `proton`, tool name in `compatibilitytool.vdf`, a
-  marker in `version`. Everything else byte-identical.
-- CI nightly base: no QA, no rollback channel. "Uninstall" = pick another tool or delete
-  the folder.
+- Changed per build: one block in `proton`, tool name in `compatibilitytool.vdf`, a marker
+  in `version`. Everything else byte-identical.
+- Nightly base: no QA, no rollback channel.
 
 ## Licensing
 
-Proton is BSD-3-Clause (Valve); CachyOS changes and `protonfixes` are GPL-3.0;
-OptiScaler is GPL-3.0 and is downloaded at runtime by Proton; the FidelityFX DLLs are
-AMD's and are not redistributed here. All licence files in the archive are untouched.
-Not affiliated with or endorsed by Valve, CachyOS or AMD.
+Proton is BSD-3-Clause (Valve); CachyOS changes and `protonfixes` are GPL-3.0; OptiScaler
+is GPL-3.0 and downloaded at runtime; the FidelityFX DLLs are AMD's and are **not**
+redistributed here. Licence files in the archive are untouched. Not affiliated with
+Valve, CachyOS or AMD.

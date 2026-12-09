@@ -1,25 +1,26 @@
 --- proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64/proton	2026-12-09 05:44:14
-+++ fsr4-opti/proton	2026-12-09 15:37:44
-@@ -2614,6 +2614,22 @@
++++ fsr4-opti/proton	2026-12-09 15:51:03
+@@ -2614,6 +2614,23 @@
      g_session.check_environment("PROTON_DLSS_UPGRADE", "dlss")
      g_session.check_environment("PROTON_XESS_UPGRADE", "xess")
      g_session.check_environment("PROTON_USE_OPTISCALER", "optiscaler")
 +    # --- fsr4: FSR4 4.1.2 SDK upscaler via Wine DLL replacement (no injection) ---
-+    # Opt-out with NO_FSR4=1 in the game's launch options.
++    # Opt-out with NO_FSR4=1. Drop a tuned upscaler (e.g. 4.1.2l-exact for RDNA2) at
++    # ~/.local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll, or point FSR4_UPSCALER_DLL
++    # at it, to use it instead of AMD's stock build.
 +    if os.environ.get("NO_FSR4", "") != "1":
 +        g_session.compat_config.add("ffx4")
-+        g_session.env.setdefault(
-+            "PROTON_FFX4_UPGRADE",
-+            os.environ.get("FSR4_FFX4_VERSION", "4.1.2"),
++        ffx4 = os.environ.get("FSR4_FFX4_VERSION", "4.1.2")
++        lite = os.environ.get("FSR4_UPSCALER_DLL") or os.path.join(
++            os.environ.get("HOME", "/home/deck"),
++            ".local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll",
 +        )
-+        log("fsr4: FSR4 4.1.2 upscaler requested (vanilla, no OptiScaler)")
-+        g_session.compat_config.add("optiscaler")
-+        g_session.env.setdefault("PROTON_USE_OPTISCALER", "default")
-+        g_session.env.setdefault(
-+            "PROTON_OPTISCALER_CONFIG",
-+            "Upscalers.Dx12Upscaler=fsr4;Upscalers.Fsr4DoNotLoadAmdxc64=true",
-+        )
-+    # --- end fsr4 ---
++        if os.path.isfile(lite):
++            parts = ffx4.split(":") if ":" in ffx4 else [ffx4] * 3
++            ffx4 = f"{parts[0]}:{parts[1]}:{lite}"
++            log(f"fsr4: using local upscaler {lite}")
++        g_session.env.setdefault("PROTON_FFX4_UPGRADE", ffx4)
++        log("fsr4: FSR4 upscaler requested (vanilla, no OptiScaler)")
      protonfixes.setup_upscalers(g_session.compat_config, g_session.env, g_compatdata.base_dir, g_compatdata.prefix_dir)
      protonfixes.execute()
  
