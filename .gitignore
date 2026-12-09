@@ -1,0 +1,3 @@
+*.tar.xz
+base.tar.xz.sha512sum
+proton-cachyos-*/

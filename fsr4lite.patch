@@ -1,0 +1,25 @@
+--- proton-cachyos-11.0-20261015-slr-x86_64/proton	2026-10-20 13:33:43
++++ proton-cachyos-fsr4lite-11.0-20261015-x86_64/proton	2026-12-09 14:53:34
+@@ -2592,6 +2592,22 @@
+     g_session.check_environment("PROTON_DLSS_UPGRADE", "dlss")
+     g_session.check_environment("PROTON_XESS_UPGRADE", "xess")
+     g_session.check_environment("PROTON_USE_OPTISCALER", "optiscaler")
++    # --- fsr4lite: OptiScaler + FSR4 4.1.2 baked into the runtime ---
++    # Opt-out with NO_FSR4LITE=1 in the game's launch options.
++    if os.environ.get("NO_FSR4LITE", "") != "1":
++        g_session.compat_config.add("ffx4")
++        g_session.compat_config.add("optiscaler")
++        g_session.env.setdefault(
++            "PROTON_FFX4_UPGRADE",
++            os.environ.get("FSR4LITE_FFX4_VERSION", "4.1.2"),
++        )
++        g_session.env.setdefault("PROTON_USE_OPTISCALER", "default")
++        g_session.env.setdefault(
++            "PROTON_OPTISCALER_CONFIG",
++            "Upscalers.Dx12Upscaler=fsr4;Upscalers.Fsr4DoNotLoadAmdxc64=true",
++        )
++        log("fsr4lite: OptiScaler + FSR4 4.1.2 requested")
++    # --- end fsr4lite ---
+     protonfixes.setup_upscalers(g_session.compat_config, g_session.env, g_compatdata.base_dir, g_compatdata.prefix_dir)
+     protonfixes.execute()
+ 
