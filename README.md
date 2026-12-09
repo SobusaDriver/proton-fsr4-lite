@@ -62,6 +62,21 @@ Get the builds from
 [zgauthier2000/fsr4-shader-performance-overrides](https://github.com/zgauthier2000/fsr4-shader-performance-overrides)
 (asset `fsr4.1.2-igpu-cyboman-rdna2-*`; not redistributed here).
 
+## Verified on SteamOS (Legion Go S, Radeon 680M)
+
+Both builds were installed into `~/.local/share/Steam/compatibilitytools.d/` on SteamOS and
+their upscaler path was executed against a scratch prefix (no game launch involved):
+
+```
+lite source md5: 703f79665e7964e103d8e4e2eb0ff081
+size 39603200  md5 703F79665E7964E103D8E4E2EB0FF081   # 4.1.2l-exact in the prefix
+check: True                                            # no re-download on next launch
+fg: 29679376                                           # stock 4.1.2 framegen
+```
+
+Wine redirects the game's `amd_fidelityfx_*` loads to those files
+(`WINE_UPSCALER_REPLACE=ffx4`), so nothing is injected into the game.
+
 ## Install
 
 ```bash
