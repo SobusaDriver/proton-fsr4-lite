@@ -111,3 +111,47 @@ Comprobar qué driver hay instalado:
 md5sum ~/.local/share/Steam/steamapps/compatdata/553850/pfx/drive_c/windows/system32/amdxcffx64.dll
 # 398EA93C… = 4.1.1 (CachyOS) · D044B913… = 4.1.2
 ```
+
+## Actualización 10-dic: por qué todo experimento de driver era inútil
+
+Medido en vivo, con watermark (`FSR_WATERMARK=1`): **HD2 escala con su propio DLL, no con el driver.**
+
+| Evidencia | Dato |
+| --- | --- |
+| DLL del juego | `FileVersion 4.0.3.604`, `AMD FidelityFX (DirectX) Upscaler Library`, **0 referencias a loader**, md5 `3C05C3D8…` |
+| Driver instalado en la prueba | `2.4.0.4541` (Adrenalin 26.11.2, md5 `59B5C253…`), gates parcheados: Navi2 true, **FSR3 false** |
+| Watermark en pantalla | **`FSR3 upscale`**, build 9-dic-2025 |
+
+Si HD2 consumiera los providers del driver, con el gate FSR3 en `false` y Navi2 en `true` el
+watermark habría dicho FSR4 (o no habría FSR). Dijo FSR3 → **el escalado sale del DLL 4.0.3 del
+juego**; el driver se carga (shim `amdxc64`) pero no participa.
+
+Consecuencias:
+- Ningún cambio de driver (4.1.1, 4.1.2 4370/4541, con o sin gates forzados) altera nada en HD2.
+- El único camino sería sustituir el DLL del juego → crashea (sin loader + GameGuard).
+- FSR 4 en HD2 depende de que Arrowhead actualice su SDK. Techo actual: **FSR 3.1.x**.
+
+### Bug propio encontrado por el camino
+
+El fichero `version` del runtime llevaba un espacio final (`... driver-only) \n`); Proton lo
+marcaba `CRIT: Version string ... is invalid` en cada arranque y las pruebas de 4.1.2 crasheaban
+por eso. Corregido: `1792530497 proton-fsr4-lite`.
+
+### Logs
+
+El log de Proton se llama `steam-<appid>-<nombre-del-runtime>.log` (sufijo de versión), no
+`steam-<appid>.log`. Y `PROTON_LOG=1` en launch options no llega a Proton; hay que usar
+`user_settings.py` dentro del runtime.
+
+### RVAs de los gates en 2.4.0.4541 (para forzar modelos)
+
+`lite 0x112ac0` · `navi2 0x113530` · `fp8 0x110820` · `fsr3 0x110950` (en 4370 eran
+`0x112b80`, `0x1135f0`, `0x1108e0`, `0x110a10`). Parche: `mov al,1; ret` = `B0 01 C3` (activar),
+`xor al,al; ret` = `32 C0 C3` (desactivar).
+
+### Estado final de la consola
+
+- Driver `4.1.1` (`398EA93C…`, el del manifiesto = CachyOS stock), tracking válido.
+- Uppsaler del juego `4.0.3` (`3C05C3D8…`), original.
+- Sin blobs en `~/.local/share/fsr4/`, sin `user_settings.py`, logs borrados.
+- Runtime `proton-fsr4-lite` sigue disponible y es útil solo en juegos con loader.
