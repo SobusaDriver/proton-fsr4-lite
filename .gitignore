@@ -2,3 +2,4 @@
 base.tar.xz.sha512sum
 proton-cachyos-*/
 proton-fsr4-lite*/files/share/fsr4/
+.artefacts/

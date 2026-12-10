@@ -106,6 +106,11 @@ entirely: `PROTON_FSR4_UPGRADE=0 %command%`.
   (11 s) even though the file is an official AMD build.
 - The runtime is therefore left as upstream: driver 4.1.1, game DLLs untouched.
 
+## Logbook
+
+What was tested for HELLDIVERS 2 and what is still open:
+[docs/fsr4-hd2.md](docs/fsr4-hd2.md).
+
 ## Licensing
 
 Proton is BSD-3-Clause (Valve); CachyOS changes and `protonfixes` are GPL-3.0; the FidelityFX
