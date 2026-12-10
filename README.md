@@ -14,6 +14,17 @@ GameGuard exit immediately in HELLDIVERS 2 (1–2 s, exit code 0) while the stab
 it. The stable build reaches the same FSR 4.1.2 via a small backport of `protonfixes`'
 local-path support (50 lines, see `proton-fsr4-lite-stable.patch`).
 
+### Where the upscaler swap is applied
+
+The SDK upscaler is only swapped in when the game ships its own FidelityFX **loader**
+(`amd_fidelityfx_loader_dx12.dll`). A game that links the upscaler DLL directly has no
+version negotiation, and swapping it for another SDK version kills it on start —
+HELLDIVERS 2 ships `bin/amd_fidelityfx_upscaler_dx12.dll` (4.0.3) with **no loader** and
+exited after 1 s, exit code 0. Cyberpunk 2077 ships both, so it gets 4.1.2 normally.
+
+Overrides: `FSR4_FFX4=1 %command%` forces the swap, `FSR4_FFX4=0 %command%` disables it,
+`NO_FSR4=1 %command%` disables everything (identical to stock Proton-CachyOS).
+
 
 ## How it works
 

@@ -1,23 +1,45 @@
 --- proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64/proton	2026-12-09 05:44:14
-+++ proton-fsr4-lite-beta/proton	2026-12-09 17:02:09
-@@ -2614,6 +2614,21 @@
++++ proton-fsr4-lite-beta/proton	2026-12-09 21:04:58
+@@ -2614,6 +2614,43 @@
      g_session.check_environment("PROTON_DLSS_UPGRADE", "dlss")
      g_session.check_environment("PROTON_XESS_UPGRADE", "xess")
      g_session.check_environment("PROTON_USE_OPTISCALER", "optiscaler")
-+    # --- fsr4: FSR4 4.1.2 SDK upscaler via Wine DLL replacement (no OptiScaler) ---
-+    # Beta build: nightly Proton-CachyOS base. Opt-out with NO_FSR4=1.
++    # --- fsr4: FSR4 4.1.2 SDK upscaler, only where the game can take it ---
++    # A game that links the FSR upscaler DLL directly (no loader DLL of its own) crashes
++    # when that DLL is swapped for another SDK version, so only swap when a loader exists.
++    # FSR4_FFX4=1 forces it, FSR4_FFX4=0 disables the swap. NO_FSR4=1 disables everything.
 +    if os.environ.get("NO_FSR4", "") != "1":
-+        g_session.compat_config.add("ffx4")
-+        _ffx4 = os.environ.get("FSR4_FFX4_VERSION", "4.1.2")
-+        _lite = os.environ.get("FSR4_UPSCALER_DLL") or os.path.join(
-+            os.environ.get("HOME", "/home/deck"),
-+            ".local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll")
-+        if os.path.isfile(_lite):
-+            _p = _ffx4.split(":") if ":" in _ffx4 else [_ffx4] * 3
-+            _ffx4 = f"{_p[0]}:{_p[1]}:{_lite}"
-+            log(f"fsr4: using local upscaler {_lite}")
-+        g_session.env.setdefault("PROTON_FFX4_UPGRADE", _ffx4)
-+        log("fsr4: FSR4 upscaler requested (vanilla, no OptiScaler)")
++        _mode = os.environ.get("FSR4_FFX4", "auto")
++        if _mode == "0":
++            _enable = False
++        elif _mode == "1":
++            _enable = True
++        else:
++            _exe = sys.argv[2] if len(sys.argv) > 2 else ""
++            _root = os.path.dirname(_exe)
++            _enable = False
++            if _root and os.path.isdir(_root):
++                for _dirpath, _dirnames, _filenames in os.walk(_root):
++                    if _dirpath[len(_root):].count(os.sep) > 2:
++                        _dirnames[:] = []
++                        continue
++                    if "amd_fidelityfx_loader_dx12.dll" in {f.lower() for f in _filenames}:
++                        _enable = True
++                        break
++            if not _enable:
++                log(f"fsr4: no FSR loader under {_root or '?'} - keeping the game's own DLLs")
++        if _enable:
++            g_session.compat_config.add("ffx4")
++            _ffx4 = os.environ.get("FSR4_FFX4_VERSION", "4.1.2")
++            _lite = os.environ.get("FSR4_UPSCALER_DLL") or os.path.join(
++                os.environ.get("HOME", "/home/deck"),
++                ".local/share/fsr4/amd_fidelityfx_upscaler_dx12.dll")
++            if os.path.isfile(_lite):
++                _p = _ffx4.split(":") if ":" in _ffx4 else [_ffx4] * 3
++                _ffx4 = f"{_p[0]}:{_p[1]}:{_lite}"
++                log(f"fsr4: using local upscaler {_lite}")
++            g_session.env.setdefault("PROTON_FFX4_UPGRADE", _ffx4)
++            log("fsr4: FSR4 upscaler requested (vanilla, no OptiScaler)")
 +    # --- end fsr4 ---
      protonfixes.setup_upscalers(g_session.compat_config, g_session.env, g_compatdata.base_dir, g_compatdata.prefix_dir)
      protonfixes.execute()
