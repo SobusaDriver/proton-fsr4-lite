@@ -57,6 +57,26 @@ There is no community build of `amdxcffx64.dll` — the FSR4 speed patches out t
 upscaler, not the driver. Anything that swaps that upscaler needs a loader in the game and
 breaks titles that link it directly.
 
+### Drop-in driver blob (no flags)
+
+If `~/.local/share/fsr4/amdxcffx64.dll` exists, both runtimes install it as the FSR4
+**driver** (`system32/amdxcffx64.dll`) on every launch, tracked so Proton does not overwrite
+it. Nothing is injected into the game and no launch option is needed.
+
+To build such a blob:
+
+1. Extract `amdxcffx64.dll` from an AMD Adrenalin package
+   (`Packages/Drivers/Display/*/B0*/amdxcffx64.dll`; Adrenalin 26.10.1 ships **4.1.2**,
+   FileVersion `2.4.0.4370`).
+2. Optionally force a provider: see
+   <https://github.com/skare-sandbox/fsr4-free-model-selection-patch> — its documented
+   `IsSupported` gates are `FSR4` `0x1108e0`, `FSR4-i8` `0x112360`, **`FSR4L-i8` (lite)
+   `0x112b80`**, `FSR4-i8-2` (Navi2) `0x1135f0`. Writing `mov al,1; ret` (`B0 01 C3`) over
+   the lite gate makes the lite model the one selected, without any environment variable.
+3. Copy it to `~/.local/share/fsr4/amdxcffx64.dll`.
+
+The AMD binary is not redistributed here.
+
 If you ever have another driver DLL, the nightly build accepts a local path without any patch
 (`protonfixes` upstream supports absolute paths):
 
@@ -66,6 +86,7 @@ PROTON_FSR4_UPGRADE=/home/deck/amdxcffx64.dll %command%
 
 Pin a manifest version instead: `PROTON_FSR4_UPGRADE=4.1.1 %command%`. Disable the upgrade
 entirely: `PROTON_FSR4_UPGRADE=0 %command%`.
+
 
 ## Provenance
 
