@@ -77,6 +77,13 @@ To build such a blob:
 
 The AMD binary is not redistributed here.
 
+### Bundled driver
+
+A build of this runtime can also carry the driver itself at
+`files/share/fsr4/amdxcffx64.dll`; the tool then installs it with no local blob and no
+flags. That file is AMD's binary, so it is not part of the published assets — drop your
+own copy there, or keep it at `~/.local/share/fsr4/amdxcffx64.dll`.
+
 If you ever have another driver DLL, the nightly build accepts a local path without any patch
 (`protonfixes` upstream supports absolute paths):
 
