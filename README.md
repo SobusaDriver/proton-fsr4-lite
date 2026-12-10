@@ -7,7 +7,6 @@ game folders, no injected loader, no OptiScaler.
 | In Steam | Base | Why |
 | --- | --- | --- |
 | **`Proton FSR4 Lite`** | `cachyos-11.0-20261015-slr` (stable) | the base that runs nProtect GameGuard titles (HELLDIVERS 2) |
-| **`Proton FSR4 Lite (beta)`** | `cachyos-11.0-20261203-nightly` | newer Wine, GameGuard titles exit in 1–2 s |
 
 ## What actually happens (CachyOS' own mechanism)
 
@@ -39,7 +38,6 @@ to Proton-CachyOS (verify with `diff`).
 ```bash
 cd ~/.local/share/Steam/compatibilitytools.d          # or ~/.steam/steam/...
 tar -xf proton-fsr4-lite.tar.xz          # Proton FSR4 Lite
-tar -xf proton-fsr4-lite-beta.tar.xz     # optional
 ```
 
 Restart Steam, then per game: **Properties → Compatibility → `Proton FSR4 Lite`**.
@@ -94,15 +92,11 @@ PROTON_FSR4_UPGRADE=/home/deck/amdxcffx64.dll %command%
 Pin a manifest version instead: `PROTON_FSR4_UPGRADE=4.1.1 %command%`. Disable the upgrade
 entirely: `PROTON_FSR4_UPGRADE=0 %command%`.
 
-
 ## Provenance
 
 - Stable: `proton-cachyos-11.0-20261015-slr-x86_64.tar.xz`, SHA-512
   `0b46e290b08bc7b45265742cd72debbd69644875f99beef5f699aa06f61848c2e340a83d8ca0f570074d6faadf8acd0827c090c68b9688ed493a41858505365f`
-- Beta: `proton-cachyos-11.0-20261203-base-237-g3b83c4d8-x86_64.tar.xz`, SHA-512
-  `4c8381f1047c90a9b7c747b20c91aff950fdd77aabf0a2d218b2990eb7ffe021b85e29e2ddcf5656af45a33b532836c073911a0f60ee7118247a8da71b9a4fbd`
 - Both verified before repacking. Nightly base is a CI snapshot: no QA, no rollback channel.
-
 
 ## Compatibility notes (tested on Legion Go S, 680M)
 
