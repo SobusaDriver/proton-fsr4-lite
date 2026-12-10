@@ -96,6 +96,15 @@ entirely: `PROTON_FSR4_UPGRADE=0 %command%`.
   `4c8381f1047c90a9b7c747b20c91aff950fdd77aabf0a2d218b2990eb7ffe021b85e29e2ddcf5656af45a33b532836c073911a0f60ee7118247a8da71b9a4fbd`
 - Both verified before repacking. Nightly base is a CI snapshot: no QA, no rollback channel.
 
+
+## Compatibility notes (tested on Legion Go S, 680M)
+
+- **HELLDIVERS 2 rejects any FSR4 driver newer than 4.1.1.** With 4.1.2 (unpatched, or with
+  the lite gate forced) the game exits after ~1 s with code 0. With 4.1.1 — what upstream
+  installs — it runs for hours. Replacing the game's own upscaler DLL with 4.1.2 also dies
+  (11 s) even though the file is an official AMD build.
+- The runtime is therefore left as upstream: driver 4.1.1, game DLLs untouched.
+
 ## Licensing
 
 Proton is BSD-3-Clause (Valve); CachyOS changes and `protonfixes` are GPL-3.0; the FidelityFX
