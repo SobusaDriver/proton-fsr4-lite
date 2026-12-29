@@ -24,6 +24,25 @@ The default model (`FSR4-i8-2`, the RDNA 2 "Navi2" model) covers **every RDNA 2 
 - **Handhelds and consoles** with those APUs running SteamOS (or Bazzite, CachyOS, etc.)
   and Proton evaluating the Windows game.
 
+### Architecture reference
+
+All RDNA 2 chips are AMD family `0x8f` (GFX10.3). The `FSR4-i8-2` provider in the 4.1.2 DLL
+keys on that family (revisions `0x28–0x4F`), and the bundle's default
+`FSR4_MODEL=int8_rdna2` spoofs family `0x8f` / revision `0x28` through Proton's `d3dkmt`
+adapter query, so the same model runs on every chip below — even where the DLL's
+auto-detection would not pick it (on the 680M, `FSR=auto` selects the generic `FSR4-i8`):
+
+| RDNA 2 chip | GFX target | Examples |
+| --- | --- | --- |
+| Navi 21 | `gfx1030` | Radeon RX 6800 / 6800 XT / 6900 XT / 6950 XT |
+| Navi 22 | `gfx1031` | RX 6700 / 6700 XT / 6750 XT, RX 6800M / 6700M |
+| Navi 23 | `gfx1032` | RX 6600 / 6600 XT / 6650 XT, RX 6600M / 6700S / 6800S |
+| Navi 24 | `gfx1034` | RX 6400 / 6500 XT, RX 6500M / 6300M |
+| Van Gogh | `gfx1033` | Steam Deck (Aerith) |
+| Rembrandt | `gfx1035` | Ryzen 6000 / 7035 (Radeon 680M / 660M), Ryzen Z2 Go |
+| Raphael | `gfx1036` | Ryzen 7000 desktop iGPU (2 CU) |
+| Mendocino | `gfx1037` | Ryzen 7020 (Radeon 610M) |
+
 No per-device list is needed at runtime: it is the same driver path for any RDNA 2 dGPU or
 iGPU. The bundle is not aimed at non-RDNA 2 hardware: on RDNA 3 / RDNA 4 set
 `FSR4_MODEL=int8` / `FSR4_MODEL=fp8` or `FSR=auto`.
