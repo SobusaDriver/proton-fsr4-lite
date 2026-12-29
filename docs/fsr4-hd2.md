@@ -4,6 +4,7 @@ Actualizado: 10-dic-2026 · consola: Legion Go S (Ryzen Z2 Go, Radeon 680M, RDNA
 
 Objetivo de la sesión: meter **FSR 4.1.2** en HD2 con el mecanismo de CachyOS (driver en
 el prefix, sin flags, sin tocar archivos del juego). **Resultado: no es posible hoy.**
+_(Superado el 29-dic-2026: ver la última sección.)_
 
 ## Estado actual de la consola (lo que funciona)
 
@@ -155,3 +156,31 @@ El log de Proton se llama `steam-<appid>-<nombre-del-runtime>.log` (sufijo de ve
 - Uppsaler del juego `4.0.3` (`3C05C3D8…`), original.
 - Sin blobs en `~/.local/share/fsr4/`, sin `user_settings.py`, logs borrados.
 - Runtime `proton-fsr4-lite` sigue disponible y es útil solo en juegos con loader.
+
+---
+
+## Actualización 29-dic-2026: HD2 sí corre FSR 4.1.2 (supera lo anterior)
+
+Misma consola (Legion Go S, 680M, SteamOS), con:
+
+- Base `cachyos-11.0-20261204-slr` (Proton-CachyOS)
+- Driver `amdxcffx64.dll` 4.1.2 de Adrenalin 26.10.1, MD5 `D044B913…`
+- `FSR4_MODEL=int8_rdna2` (FSR4-i8-2)
+- Tool parcheado `proton-fsr4-lite` (nombre en Steam: `Proton FSR4 Lite`), HD2 mapeado a él
+
+Resultado en el menú de la nave con `PROTON_FSR4_INDICATOR=1`:
+
+```
+FSR4-i8-2 Upscale 4.1.2  DRS 2.00x  Source: Driver
+```
+
+Captura: `~/Pictures/fsr412_prueba_HD2.png` en la consola.
+
+Revisión de la conclusión anterior:
+
+- Con la base 20261015 los intentos de 4.1.2 crasheaban (probablemente por el `version` con
+  espacio final, ya corregido, y/o el shim viejo). Con 20261204 + modelo Navi2 forzado
+  funciona y el watermark confirma que escala el driver.
+- El DLL del juego sigue siendo su `amd_fidelityfx_upscaler_dx12.dll` 4.0.3 (no se tocó).
+- El bundle `proton-fsr4-lite.tar.xz` lleva la base 20261204, el driver 4.1.2 dentro
+  (`files/share/fsr4/amdxcffx64.dll`) y el switch `FSR=full|lite` (ver README).
