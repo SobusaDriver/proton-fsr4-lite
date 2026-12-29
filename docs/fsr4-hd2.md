@@ -184,3 +184,10 @@ Revisión de la conclusión anterior:
 - El DLL del juego sigue siendo su `amd_fidelityfx_upscaler_dx12.dll` 4.0.3 (no se tocó).
 - El bundle `proton-fsr4-lite.tar.xz` lleva la base 20261204, el driver 4.1.2 dentro
   (`files/share/fsr4/amdxcffx64.dll`) y el switch `FSR=full|lite` (ver README).
+
+### Auto (sin `FSR`) medido el 29-dic-2026
+
+HD2 lanzado con `proton-fsr4-lite` (bundle v7.0.0) y sin `FSR=…` (solo `mako-run`):
+watermark `FSR4-i8 Upscale 4.1.2  DRS 1.70x  Source: Driver` → el driver elige el
+INT8 genérico (`FSR4-i8`). Con `FSR=full` se fuerza `FSR4-i8-2` (modelo RDNA2).
+Captura: `~/Pictures/fsr412_default_HD2.png`.

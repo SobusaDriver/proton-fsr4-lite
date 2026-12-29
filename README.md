@@ -32,7 +32,7 @@ Put it in the game's **Launch Options**, or leave `FSR` unset:
 
 | Launch option | Resulting `FSR4_MODEL` | Model | Use |
 | --- | --- | --- | --- |
-| *(none)* | *(unset)* | driver picks by itself | default |
+| *(none)* | *(unset)* | driver picks by itself (measured on 680M: `FSR4-i8`, generic INT8) | default |
 | `FSR=full %command%` | `int8_rdna2` | `FSR4-i8-2` (Navi2, RDNA 2) | strongest model supported by the current RDNA 2 GPU (RX 6000 / 680M) |
 | `FSR=lite %command%` | `int8_lite` | `FSR4L-i8` (INT8 Lite) | lighter/faster, slightly lower quality in motion |
 | `FSR4_MODEL=<model> %command%` | as given | any model in the DLL | explicit override; wins over `FSR` |
@@ -83,6 +83,9 @@ Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
 
 ## Compatibility notes (680M, RDNA 2, SteamOS)
 
+- **No `FSR` / no commands**: the driver auto-selects `FSR4-i8` (measured on the 680M:
+  watermark `FSR4-i8 Upscale 4.1.2 … Source: Driver`). `FSR=full` gives `FSR4-i8-2` (the
+  RDNA 2 model); `FSR=lite` gives `FSR4L-i8`.
 - **HELLDIVERS 2**: with this base (`cachyos-11.0-20261204-slr`) + driver 4.1.2 + `FSR=full`
   (`int8_rdna2`), it runs and the watermark reads
   `FSR4-i8-2 Upscale 4.1.2 … Source: Driver` (verified 29-dec-2026 in the ship menu).
