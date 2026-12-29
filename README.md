@@ -131,6 +131,8 @@ Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
   the old 20261015 base and is superseded.
 - HD2's own `amd_fidelityfx_upscaler_dx12.dll` (4.0.3) is untouched; the upgrade goes through
   the driver path.
+- Adrenalin 26.12.1 ships a newer `2.4.0.4541` build of the same FSR 4.1.2 driver; A/B on
+  the 680M showed no measurable FPS change vs `2.4.0.4370` (kept in the bundle; see docs).
 - Games without FSR 3.1 (DLSS/XeSS-only or older FSR) still need OptiScaler; this bundle does
   not include it.
 

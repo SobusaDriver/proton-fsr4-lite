@@ -201,3 +201,18 @@ disponible con `FSR=auto %command%`. `FSR=lite %command%` sigue dando `FSR4L-i8`
 Verificado en vivo con v7.0.1 sin `FSR` (solo `mako-run`): watermark
 `FSR4-i8-2 Upscale 4.1.2  DRS 1.70x  Source: Driver`. Captura:
 `~/Pictures/fsr412_default_i8-2_HD2.png`.
+
+### A/B driver 2.4.0.4370 (26.10.1) vs 2.4.0.4541 (26.12.1) — 29-dic-2026
+
+Medido con MangoHud (CSV, `log_interval=100`) en el menú de la nave de HD2 con el bundle
+v7.0.1 (`FSR4-i8-2 Upscale 4.1.2`, escena GPU-bound sin cap: ~1200 fps, GPU 99%), ventana de
+45 s (`t=45..90 s` de cada arranque):
+
+| DLL | fps mediana | fps media (>300) | frametime mediana | p99 ft | filas <300 fps |
+| --- | --- | --- | --- | --- | --- |
+| `2.4.0.4370` (26.10.1, bundle actual) | 1218.3 | 1238.9 | 0.821 ms | 36.7 ms | 15/448 |
+| `2.4.0.4541` (26.12.1, MD5 `75A0E0D5…`) | 1228.8 | 1223.5 | 0.814 ms | 37.5 ms | 27/448 |
+
+Sin diferencia medible: mediana +0.9%, media recortada -1.2% (ruido); los hitches de
+~25–40 ms aparecen en ambos. Ambas DLL dan el mismo watermark `FSR4-i8-2 Upscale 4.1.2`.
+Se mantiene `2.4.0.4370` en el bundle v7.0.1. Logs: `.artefacts/fsr-fps-ab/`.
