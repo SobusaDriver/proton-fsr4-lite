@@ -2,7 +2,7 @@
 
 Single-file repack of **Proton-CachyOS** for **RDNA 2 GPUs (APUs/iGPUs and discrete cards)**
 on SteamOS / Linux with Proton, with the **AMD FSR 4.1.2 driver** baked in (`amdxcffx64.dll`,
-from Adrenalin 26.10.1) and one `FSR` switch for the FSR4 model.
+from Adrenalin 26.12.1) and one `FSR` switch for the FSR4 model.
 
 | In Steam | Base | Driver |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Check the driver reached the prefix:
 
 ```bash
 md5sum ~/.local/share/Steam/steamapps/compatdata/<appid>/pfx/drive_c/windows/system32/amdxcffx64.dll
-# d044b9133f11a5e4c6d286455215c419 = FSR 4.1.2
+# 75a0e0d5073b10b4661514efdbfe1fd2 = FSR 4.1.2
 ```
 
 ## The `FSR` switch (optional)
@@ -112,9 +112,9 @@ Without an argument it picks a driver from `.artefacts/` or `~/.local/share/fsr4
 - **Base**: downloads and verifies `cachyos-11.0-20261204-slr` (cached in `.artefacts/`).
 - **Patch**: `proton-fsr4-lite.patch`.
 - **Driver**: `amdxcffx64.dll` from
-  `Packages/Drivers/Display/WT6A_INF/B026676/amdxcffx64.dll` inside
-  `whql-amd-software-adrenalin-edition-26.10.1-win11-c.exe` — FSR 4.1.2, FileVersion
-  `2.4.0.4370`, MD5 `d044b9133f11a5e4c6d286455215c419`.
+  `Packages/Drivers/Display/WT6A_INF/B026907/amdxcffx64.dll` inside
+  `whql-amd-software-adrenalin-edition-26.12.1-win11-c.exe` — FSR 4.1.2, FileVersion
+  `2.4.0.4541`, MD5 `75a0e0d5073b10b4661514efdbfe1fd2`.
 - **Output**: `.artefacts/proton-fsr4-lite.tar.xz` + `.sha256`.
 
 Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
@@ -131,8 +131,8 @@ Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
   the old 20261015 base and is superseded.
 - HD2's own `amd_fidelityfx_upscaler_dx12.dll` (4.0.3) is untouched; the upgrade goes through
   the driver path.
-- Adrenalin 26.12.1 ships a newer `2.4.0.4541` build of the same FSR 4.1.2 driver; A/B on
-  the 680M showed no measurable FPS change vs `2.4.0.4370` (kept in the bundle; see docs).
+- The bundle ships Adrenalin 26.12.1's `2.4.0.4541` build of the FSR 4.1.2 driver; an A/B
+  on the 680M showed no measurable FPS change vs the older `2.4.0.4370` (see docs).
 - Games without FSR 3.1 (DLSS/XeSS-only or older FSR) still need OptiScaler; this bundle does
   not include it.
 
@@ -140,8 +140,8 @@ Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
 
 - Base: `proton-cachyos-11.0-20261204-slr-x86_64.tar.xz`, SHA-512
   `107a7eed1eff32bd603abc770d384a2db06299e1eeeed73d90b102c0cc294407a5dfb1ed3770a519a1dc21c5142ccf1325f3aee4904073f8e141fa2abfb9754c`
-- Driver: `amdxcffx64.dll` from AMD Adrenalin 26.10.1 (`win11-c`), FSR 4.1.2 (FileVersion
-  `2.4.0.4370`), MD5 `d044b9133f11a5e4c6d286455215c419`, bundled at
+- Driver: `amdxcffx64.dll` from AMD Adrenalin 26.12.1 (`win11-c`), FSR 4.1.2 (FileVersion
+  `2.4.0.4541`), MD5 `75a0e0d5073b10b4661514efdbfe1fd2`, bundled at
   `files/share/fsr4/amdxcffx64.dll`.
 
 ## Logbook
@@ -152,6 +152,6 @@ What was tested for HELLDIVERS 2 and what is still open:
 ## Licensing
 
 Proton is BSD-3-Clause (Valve); CachyOS changes and `protonfixes` are GPL-3.0. The bundled
-`amdxcffx64.dll` is AMD's proprietary driver binary from Adrenalin 26.10.1 — included in
+`amdxcffx64.dll` is AMD's proprietary driver binary from Adrenalin 26.12.1 — included in
 this bundle for personal use only, not licensed for redistribution. Not affiliated with
 Valve, CachyOS or AMD.

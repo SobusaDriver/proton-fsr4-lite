@@ -3,7 +3,7 @@
 #
 # Contents:
 #   - Proton-CachyOS 11.0-20261204-slr (renamed tool, unmodified base)
-#   - the AMD FSR 4.1.2 driver DLL at files/share/fsr4/amdxcffx64.dll
+#   - the AMD FSR 4.1.2 driver DLL (2.4.0.4541, Adrenalin 26.12.1) at files/share/fsr4/amdxcffx64.dll
 #   - proton-fsr4-lite.patch: bundled driver + `FSR=full|lite` switch
 #
 # Usage:
@@ -22,7 +22,7 @@ TOOL="proton-fsr4-lite"
 OUT="$ART/proton-fsr4-lite.tar.xz"
 WORK="$ART/build"
 EXTRACT="$ART/extract"
-DRIVER_412_MD5="d044b9133f11a5e4c6d286455215c419"
+DRIVER_MD5="75a0e0d5073b10b4661514efdbfe1fd2"
 
 die() { echo "error: $*" >&2; exit 1; }
 for t in curl tar xz python3 patch; do command -v "$t" >/dev/null || die "missing $t"; done
@@ -31,9 +31,10 @@ mkdir -p "$ART"
 # --- 1. driver DLL ----------------------------------------------------------
 SRC="${1:-${AMD_DRIVER:-}}"
 if [ -z "$SRC" ]; then
-    for c in "$ART/amdxcffx64_4.1.2_original.dll" \
+    for c in "$ART/amdxcffx64_2.4.0.4541_26121.dll" \
+             "$ART/amdxcffx64_4.1.2_original.dll" \
              "$HOME/.local/share/fsr4/amdxcffx64.dll" \
-             "$ART/whql-amd-software-adrenalin-edition-26.10.1-win11-c.exe"; do
+             "$ART/whql-amd-software-adrenalin-edition-26.12.1-win11-c.exe"; do
         [ -f "$c" ] && { SRC="$c"; break; }
     done
 fi
@@ -52,7 +53,7 @@ case "$SRC_LOWER" in
     *) die "unknown driver file: $SRC" ;;
 esac
 MD5="$(python3 -c 'import hashlib,sys; print(hashlib.md5(open(sys.argv[1],"rb").read()).hexdigest())' "$DLL")"
-[ "$MD5" = "$DRIVER_412_MD5" ] || echo "warning: driver md5 $MD5 is not the known 4.1.2 ($DRIVER_412_MD5); FSR=full|lite expects 4.1.2" >&2
+[ "$MD5" = "$DRIVER_MD5" ] || echo "warning: driver md5 $MD5 is not the known 2.4.0.4541 ($DRIVER_MD5); FSR models expect 4.1.2" >&2
 
 # --- 2. base runtime --------------------------------------------------------
 if [ ! -f "$ART/$BASE_FILE" ]; then

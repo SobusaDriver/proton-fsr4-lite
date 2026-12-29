@@ -215,4 +215,5 @@ v7.0.1 (`FSR4-i8-2 Upscale 4.1.2`, escena GPU-bound sin cap: ~1200 fps, GPU 99%)
 
 Sin diferencia medible: mediana +0.9%, media recortada -1.2% (ruido); los hitches de
 ~25–40 ms aparecen en ambos. Ambas DLL dan el mismo watermark `FSR4-i8-2 Upscale 4.1.2`.
-Se mantiene `2.4.0.4370` en el bundle v7.0.1. Logs: `.artefacts/fsr-fps-ab/`.
+El bundle v7.0.2 pasa a empaquetar `2.4.0.4541` (último de 26.12.1) aunque no haya mejora
+medible. Logs: `.artefacts/fsr-fps-ab/`.
