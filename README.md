@@ -1,7 +1,8 @@
 # proton-fsr4-lite
 
-Single-file repack of **Proton-CachyOS** with the **AMD FSR 4.1.2 driver** baked in
-(`amdxcffx64.dll`, from Adrenalin 26.10.1) and one `FSR` switch for the FSR4 model.
+Single-file repack of **Proton-CachyOS** for **RDNA 2 GPUs (APUs/iGPUs and discrete cards)**
+on SteamOS / Linux with Proton, with the **AMD FSR 4.1.2 driver** baked in (`amdxcffx64.dll`,
+from Adrenalin 26.10.1) and one `FSR` switch for the FSR4 model.
 
 | In Steam | Base | Driver |
 | --- | --- | --- |
@@ -9,6 +10,23 @@ Single-file repack of **Proton-CachyOS** with the **AMD FSR 4.1.2 driver** baked
 
 One archive: extract it into `compatibilitytools.d` and pick the tool. No launch options
 needed, no OptiScaler, no injected loader, nothing downloaded on first run.
+
+## Supported hardware — RDNA 2 on SteamOS / Linux + Proton
+
+The default model (`FSR4-i8-2`, the RDNA 2 "Navi2" model) covers **every RDNA 2 GPU**
+(AMD family `0x8f`, GFX10.3) seen by games through Proton on SteamOS or any Linux desktop:
+
+- **Discrete graphics**: Radeon RX 6000 series — RX 6400 / 6500 XT, RX 6600 / 6600 XT /
+  6650 XT, RX 6700 / 6700 XT / 6750 XT, RX 6800 / 6800 XT / 6900 XT / 6950 XT; mobile
+  RX 6800M / 6700M / 6600M.
+- **APUs / integrated graphics**: Ryzen 6000 (Rembrandt: Radeon 680M / 660M), Ryzen 7035
+  (Rembrandt-R), Ryzen Z2 Go (Legion Go S, Radeon 680M), Steam Deck (Van Gogh, RDNA 2).
+- **Handhelds and consoles** with those APUs running SteamOS (or Bazzite, CachyOS, etc.)
+  and Proton evaluating the Windows game.
+
+No per-device list is needed at runtime: it is the same driver path for any RDNA 2 dGPU or
+iGPU. The bundle is not aimed at non-RDNA 2 hardware: on RDNA 3 / RDNA 4 set
+`FSR4_MODEL=int8` / `FSR4_MODEL=fp8` or `FSR=auto`.
 
 ## Install
 
@@ -38,9 +56,9 @@ Put it in the game's **Launch Options**, or leave `FSR` unset:
 | `FSR=lite %command%` | `int8_lite` | `FSR4L-i8` (INT8 Lite) | lighter/faster, slightly lower quality in motion |
 | `FSR4_MODEL=<model> %command%` | as given | any model in the DLL | explicit override; wins over `FSR` |
 
-Unset and `FSR=full` map to the RDNA 2 model (`FSR4-i8-2`), the most powerful model the
-680M/RX 6000 supports. On other GPU families set `FSR4_MODEL` explicitly (`fp8` for RDNA 4,
-`int8` for RDNA 3). To see which model is actually running, add
+Unset and `FSR=full` map to the RDNA 2 model (`FSR4-i8-2`), the most powerful model
+supported by RDNA 2 hardware (APUs/iGPUs and RX 6000 discrete cards). On other GPU families
+set `FSR4_MODEL` explicitly (`fp8` for RDNA 4, `int8` for RDNA 3). To see which model is actually running, add
 `PROTON_FSR4_INDICATOR=1 %command%` (e.g. `FSR4-i8-2 Upscale 4.1.2 …`).
 
 Driver precedence: the bundled `files/share/fsr4/amdxcffx64.dll` (or
@@ -82,7 +100,7 @@ Without an argument it picks a driver from `.artefacts/` or `~/.local/share/fsr4
 
 Requires `curl tar xz python3 patch` (and `7z` only when passing an `.exe`).
 
-## Compatibility notes (680M, RDNA 2, SteamOS)
+## Compatibility notes (RDNA 2, SteamOS / Linux + Proton)
 
 - **Default (no launch options)**: `FSR4-i8-2` (`int8_rdna2`) — the RDNA 2 model.
   `FSR=auto` leaves it to the driver (measured on the 680M: `FSR4-i8`, generic INT8);
