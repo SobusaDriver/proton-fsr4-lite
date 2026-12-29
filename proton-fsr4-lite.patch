@@ -1,10 +1,10 @@
 --- a/proton
 +++ b/proton
-@@ -2610,6 +2610,21 @@
+@@ -2610,6 +2610,23 @@
      g_session.check_environment("PROTON_FFX3_UPGRADE", "ffx3")
      g_session.check_environment("PROTON_FFX4_UPGRADE", "ffx4")
      g_session.compat_config.add("fsr4")
-+    # --- fsr4 bundle (proton-fsr4-lite): bundled 4.1.2 driver + FSR=full|lite ---
++    # --- fsr4 bundle (proton-fsr4-lite): bundled 4.1.2 driver + FSR=full|lite|auto ---
 +    # Driver: bundled files/share/fsr4/amdxcffx64.dll, else ~/.local/share/fsr4/amdxcffx64.dll.
 +    # Replaces a stale PROTON_FSR4_UPGRADE=1 (manifest 4.1.1); 0 disables, a path wins.
 +    _fsr_drv = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "files/share/fsr4/amdxcffx64.dll")
@@ -14,10 +14,12 @@
 +        g_session.env["PROTON_FSR4_UPGRADE"] = _fsr_drv
 +        log(f"fsr4: using driver {_fsr_drv}")
 +    _fsr = g_session.env.get("FSR", "").strip().lower()
-+    if _fsr == "full":
-+        g_session.env.setdefault("FSR4_MODEL", "int8_rdna2")
++    if _fsr == "auto":
++        pass  # let the driver choose (on the 680M that is the generic FSR4-i8)
 +    elif _fsr == "lite":
 +        g_session.env.setdefault("FSR4_MODEL", "int8_lite")
++    else:  # no FSR, or FSR=full: strongest model for the current GPU (RDNA 2: FSR4-i8-2)
++        g_session.env.setdefault("FSR4_MODEL", "int8_rdna2")
 +    # --- end fsr4 bundle ---
      g_session.check_environment("PROTON_FSR4_UPGRADE", "fsr4")
      g_session.check_environment("PROTON_MLFG_UPGRADE", "mlfg")

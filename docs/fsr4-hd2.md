@@ -191,3 +191,9 @@ HD2 lanzado con `proton-fsr4-lite` (bundle v7.0.0) y sin `FSR=…` (solo `mako-r
 watermark `FSR4-i8 Upscale 4.1.2  DRS 1.70x  Source: Driver` → el driver elige el
 INT8 genérico (`FSR4-i8`). Con `FSR=full` se fuerza `FSR4-i8-2` (modelo RDNA2).
 Captura: `~/Pictures/fsr412_default_HD2.png`.
+
+### Corrección 29-dic-2026 (tarde): default = `FSR4-i8-2`
+
+Por defecto (sin `FSR` en opciones de inicio) el bundle v7.0.1 fuerza `FSR4_MODEL=int8_rdna2`
+→ `FSR4-i8-2`. El comportamiento anterior (sin `FSR` → auto del driver → `FSR4-i8`) queda
+disponible con `FSR=auto %command%`. `FSR=lite %command%` sigue dando `FSR4L-i8`.
