@@ -197,3 +197,7 @@ Captura: `~/Pictures/fsr412_default_HD2.png`.
 Por defecto (sin `FSR` en opciones de inicio) el bundle v7.0.1 fuerza `FSR4_MODEL=int8_rdna2`
 → `FSR4-i8-2`. El comportamiento anterior (sin `FSR` → auto del driver → `FSR4-i8`) queda
 disponible con `FSR=auto %command%`. `FSR=lite %command%` sigue dando `FSR4L-i8`.
+
+Verificado en vivo con v7.0.1 sin `FSR` (solo `mako-run`): watermark
+`FSR4-i8-2 Upscale 4.1.2  DRS 1.70x  Source: Driver`. Captura:
+`~/Pictures/fsr412_default_i8-2_HD2.png`.
